@@ -1,0 +1,41 @@
+# render.yaml
+
+services:
+  - type: web
+    name: autonomous-ai-agent
+    runtime: python
+    region: singapore              
+    plan: free                  
+
+    # How to install dependencies
+    buildCommand: pip install -r requirements.txt
+
+    # How to start the app
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+
+    # Health check — Render pings this to verify app is alive
+    healthCheckPath: /api/v1/health
+
+    # Environment variables (values set in Render dashboard)
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+
+      - key: LOG_JSON
+        value: "True"
+
+      - key: LOG_LEVEL
+        value: INFO
+
+      - key: RATE_LIMIT_REQUESTS
+        value: "20"
+
+      # These are set in Render dashboard (secret values):
+      - key: GROQ_API_KEY
+        sync: false             # ← means "user sets this manually"
+
+      - key: TAVILY_API_KEY
+        sync: false
+
+      - key: PYTHON_VERSION
+        value: "3.11.0"

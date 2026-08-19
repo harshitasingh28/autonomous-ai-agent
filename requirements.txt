@@ -1,0 +1,33 @@
+# requirements.txt — complete verified list
+
+# Web Framework
+fastapi==0.111.0
+uvicorn==0.29.0
+aiofiles==23.2.1
+
+# LLM
+groq==0.9.0
+
+# Data Validation
+pydantic==2.7.1
+pydantic-settings==2.3.1
+
+# HTTP Client
+httpx==0.27.0
+
+# Memory
+motor==3.4.0
+pymongo==4.7.2
+
+# Tools
+tavily-python==0.3.3
+wikipedia-api==0.6.0
+arxiv==2.1.0
+
+# Utilities
+python-dotenv==1.0.1
+tenacity==8.3.0
+loguru==0.7.2
+
+# Testing
+pytest==8.2.2

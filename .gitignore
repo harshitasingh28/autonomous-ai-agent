@@ -1,0 +1,40 @@
+# .gitignore — complete version
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Secrets — NEVER commit these
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Memory data (resets on Render free tier anyway)
+data/
+
+# Logs
+logs/
+*.log
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.dockerignore

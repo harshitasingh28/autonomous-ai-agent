@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autonomous AI Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+/* ── Reset & Tokens ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0b0c0f;
+  --surface:   #111318;
+  --surface2:  #181b22;
+  --border:    #1f232e;
+  --border2:   #2a2f3d;
+  --accent:    #4f7cff;
+  --accent2:   #7b5ea7;
+  --green:     #22c55e;
+  --yellow:    #eab308;
+  --red:       #ef4444;
+  --text:      #e8eaf0;
+  --muted:     #6b7280;
+  --muted2:    #4b5563;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius:    10px;
+  --sidebar:   260px;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ── Layout ─────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Top Bar ────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+
+.logo {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.logo span { color: var(--accent); }
+
+.version-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--border);
+  border: 1px solid var(--border2);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+.status-dot.offline { background: var(--red); box-shadow: 0 0 6px var(--red); animation: none; }
+
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+
+.nav-btn {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.nav-btn:hover { background: var(--border); color: var(--text); }
+.nav-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(79,124,255,0.08); }
+
+/* ── Main Body ──────────────────────────────────────────────── */
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar);
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sidebar-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 12px;
+}
+
+.new-session-btn {
+  width: 100%;
+  background: var(--accent);
+  border: none;
+  color: #fff;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.new-session-btn:hover { background: #3d68f0; transform: translateY(-1px); }
+
+.sessions-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.session-item {
+  padding: 9px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-bottom: 2px;
+  transition: background 0.12s;
+  border: 1px solid transparent;
+}
+.session-item:hover   { background: var(--surface2); }
+.session-item.active  { background: rgba(79,124,255,0.1); border-color: rgba(79,124,255,0.25); }
+
+.session-item-title {
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.session-item.active .session-item-title { color: #a5b8ff; }
+
+.session-item-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted2);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── Chat Area ──────────────────────────────────────────────── */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── Empty State ────────────────────────────────────────────── */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.6;
+}
+
+.empty-title {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.empty-sub {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 320px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.example-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-width: 480px;
+}
+
+.example-pill {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  font-size: 12px;
+  padding: 7px 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.example-pill:hover {
+  background: rgba(79,124,255,0.1);
+  border-color: rgba(79,124,255,0.3);
+  color: var(--text);
+}
+
+/* ── Messages ───────────────────────────────────────────────── */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── User Message ───────────────────────────────────────────── */
+.msg-user {
+  display: flex;
+  justify-content: flex-end;
+  animation: fade-up 0.2s ease;
+}
+
+.msg-user-bubble {
+  background: var(--accent);
+  color: #fff;
+  padding: 11px 16px;
+  border-radius: 16px 16px 4px 16px;
+  max-width: 65%;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Agent Message ──────────────────────────────────────────── */
+.msg-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fade-up 0.2s ease;
+  max-width: 85%;
+}
+
+.msg-agent-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.agent-avatar {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.agent-name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── Pipeline Steps ─────────────────────────────────────────── */
+.pipeline-steps {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.pipeline-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface2);
+}
+
+.pipeline-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pipeline-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.score-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid;
+}
+.score-badge.pass { color: var(--green); border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.06); }
+.score-badge.fail { color: var(--red);   border-color: rgba(239,68,68,0.3);  background: rgba(239,68,68,0.06); }
+.score-badge.mid  { color: var(--yellow);border-color: rgba(234,179,8,0.3);  background: rgba(234,179,8,0.06); }
+
+.pipeline-steps-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pipeline-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+.pipeline-step:last-child { border-bottom: none; }
+.pipeline-step:hover { background: var(--surface2); }
+
+.step-icon {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.step-icon.success { background: rgba(34,197,94,0.12);  color: var(--green); }
+.step-icon.running { background: rgba(79,124,255,0.12); color: var(--accent); }
+.step-icon.fail    { background: rgba(239,68,68,0.12);  color: var(--red); }
+.step-icon.pending { background: var(--border);         color: var(--muted2); }
+
+.step-info { flex: 1; min-width: 0; }
+
+.step-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-detail {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted2);
+  flex-shrink: 0;
+}
+
+.step-bar {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--border);
+  overflow: hidden;
+  margin-top: 3px;
+}
+.step-bar-fill {
+  height: 100%;
+  border-radius: 1px;
+  background: var(--accent);
+  transition: width 1s ease;
+}
+
+/* ── Score Bar ──────────────────────────────────────────────── */
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+}
+
+.score-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.score-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease;
+}
+.score-fill.high   { background: var(--green); }
+.score-fill.medium { background: var(--yellow); }
+.score-fill.low    { background: var(--red); }
+
+.score-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.score-num.high   { color: var(--green); }
+.score-num.medium { color: var(--yellow); }
+.score-num.low    { color: var(--red); }
+
+/* ── Answer Bubble ──────────────────────────────────────────── */
+.answer-bubble {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.answer-bubble p   { margin-bottom: 12px; }
+.answer-bubble p:last-child { margin-bottom: 0; }
+
+.answer-bubble code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #a5b8ff;
+}
+
+.answer-bubble pre {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 14px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.answer-bubble pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  color: #c9d1ff;
+}
+
+.answer-bubble strong { color: #fff; font-weight: 500; }
+
+.answer-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.meta-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Thinking indicator ─────────────────────────────────────── */
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.thinking-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.thinking-stage {
+  color: var(--accent);
+}
+
+.dots span {
+  display: inline-block;
+  animation: dot-bounce 1.2s infinite;
+  color: var(--accent);
+  font-size: 14px;
+}
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40%           { transform: translateY(-4px); }
+}
+
+/* ── Input Area ─────────────────────────────────────────────── */
+.input-area {
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  transition: border-color 0.15s;
+}
+.input-row:focus-within { border-color: var(--accent); }
+
+textarea {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  min-height: 22px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+textarea::placeholder { color: var(--muted2); }
+
+.send-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--accent);
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.send-btn:hover:not(:disabled) { background: #3d68f0; transform: translateY(-1px); }
+.send-btn:disabled { background: var(--border2); cursor: not-allowed; transform: none; }
+
+.input-hints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 0 2px;
+}
+
+.hint-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted2);
+}
+
+.session-info {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted2);
+}
+
+/* ── Animations ─────────────────────────────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  display: inline-block;
+  width: 12px; height: 12px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ── Error Toast ────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--surface);
+  border: 1px solid rgba(239,68,68,0.4);
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  z-index: 100;
+  animation: fade-up 0.2s ease;
+  max-width: 300px;
+}
+
+/* ── Cache badge ────────────────────────────────────────────── */
+.cache-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--yellow);
+  background: rgba(234,179,8,0.08);
+  border: 1px solid rgba(234,179,8,0.2);
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+/* ── Retry badge ─────────────────────────────────────────────── */
+.retry-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent2);
+  background: rgba(123,94,167,0.08);
+  border: 1px solid rgba(123,94,167,0.2);
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Top Bar ──────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo">Agent<span>OS</span></div>
+      <div class="version-badge">v1.0.0</div>
+      <div class="status-pill">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Connecting...</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="nav-btn" onclick="clearCache()">Clear Cache</button>
+      <button class="nav-btn" onclick="window.open('/docs','_blank')">API Docs</button>
+      <button class="nav-btn" onclick="loadStats()">↻ Stats</button>
+    </div>
+  </header>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <div class="main">
+
+    <!-- ── Sidebar ─────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Workspace</div>
+        <button class="new-session-btn" onclick="newSession()">
+          <span>＋</span> New Session
+        </button>
+      </div>
+
+      <div class="sidebar-section" style="flex:1; overflow:hidden; display:flex; flex-direction:column;">
+        <div class="sidebar-label">Sessions</div>
+        <div class="sessions-list" id="sessionsList">
+          <div style="font-size:12px; color:var(--muted2); text-align:center; padding:20px 10px;">
+            No sessions yet
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Stats</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statSessions">—</div>
+            <div class="stat-label">Sessions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statMessages">—</div>
+            <div class="stat-label">Messages</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statCache">—</div>
+            <div class="stat-label">Cached</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statHits">—</div>
+            <div class="stat-label">Hits</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Chat ────────────────────────────────────────── -->
+    <div class="chat-area">
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🤖</div>
+        <div class="empty-title">Autonomous AI Research Agent</div>
+        <div class="empty-sub">
+          Ask any research question. The agent plans, searches, critiques,
+          and delivers a quality-scored answer.
+        </div>
+        <div class="example-pills">
+          <div class="example-pill" onclick="useExample(this)">How does RAG improve LLM accuracy?</div>
+          <div class="example-pill" onclick="useExample(this)">Compare SQL vs NoSQL databases</div>
+          <div class="example-pill" onclick="useExample(this)">What is the Transformer architecture?</div>
+          <div class="example-pill" onclick="useExample(this)">Explain quantum computing simply</div>
+          <div class="example-pill" onclick="useExample(this)">Latest advances in fusion energy</div>
+          <div class="example-pill" onclick="useExample(this)">How do neural networks learn?</div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages" id="messages" style="display:none;"></div>
+
+      <!-- Input -->
+      <div class="input-area">
+        <div class="input-row">
+          <textarea
+            id="queryInput"
+            placeholder="Ask a research question..."
+            rows="1"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"
+          ></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendQuery()" title="Send (Enter)">
+            ➤
+          </button>
+        </div>
+        <div class="input-hints">
+          <span class="hint-text">Enter to send · Shift+Enter for newline · Max retries: <span id="retriesHint">2</span></span>
+          <span class="session-info" id="sessionInfo">No active session</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Replace the entire <script>...</script> block in frontend/index.html -->
+<script>
+// ── State ─────────────────────────────────────────────────────
+const API  = '';
+const BASE = `${API}/api/v1/agent`;
+
+let currentSession  = null;
+let isLoading       = false;
+let allSessions     = [];
+let currentStream   = null;   // AbortController for active stream
+
+// ── Init ──────────────────────────────────────────────────────
+async function init() {
+  await checkHealth();
+  await loadSessions();
+  await loadStats();
+}
+
+// ── Health Check ──────────────────────────────────────────────
+async function checkHealth() {
+  const dot  = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  try {
+    const r = await fetch(`${API}/api/v1/health`, {
+      signal: AbortSignal.timeout(5000)
+    });
+    if (r.ok) {
+      dot.className    = 'status-dot';
+      text.textContent = 'Online';
+    } else throw new Error();
+  } catch {
+    dot.className    = 'status-dot offline';
+    text.textContent = 'Offline – start the server';
+  }
+}
+
+// ── Session Management ────────────────────────────────────────
+function newSession() {
+  currentSession = null;
+  document.getElementById('emptyState').style.display = 'flex';
+  document.getElementById('messages').style.display   = 'none';
+  document.getElementById('messages').innerHTML       = '';
+  document.getElementById('sessionInfo').textContent  = 'New session';
+  renderSessions();
+}
+
+async function loadSessions() {
+  try {
+    const r = await fetch(`${BASE}/memory/sessions?limit=30`);
+    const d = await r.json();
+    allSessions = d.sessions || [];
+    renderSessions();
+  } catch { allSessions = []; }
+}
+
+function renderSessions() {
+  const el = document.getElementById('sessionsList');
+  if (!allSessions.length) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--muted2);text-align:center;padding:20px 10px;">No sessions yet</div>';
+    return;
+  }
+  el.innerHTML = allSessions.map(s => `
+    <div class="session-item ${s.session_id === currentSession ? 'active' : ''}"
+         onclick="switchSession('${s.session_id}')">
+      <div class="session-item-title">${escHtml(s.topic || s.first_query || 'Session')}</div>
+      <div class="session-item-meta">${s.message_count || 0} msgs · ${formatTime(s.created_at)}</div>
+    </div>
+  `).join('');
+}
+
+async function switchSession(sid) {
+  currentSession = sid;
+  renderSessions();
+  try {
+    const r    = await fetch(`${BASE}/memory/session/${sid}?last_n=30`);
+    const d    = await r.json();
+    renderHistory(d.history || []);
+    document.getElementById('sessionInfo').textContent = `Session: ${sid.slice(0,8)}...`;
+  } catch { showToast('Failed to load session history'); }
+}
+
+function renderHistory(history) {
+  const msgEl = document.getElementById('messages');
+  msgEl.innerHTML = '';
+  document.getElementById('emptyState').style.display = 'none';
+  msgEl.style.display = 'flex';
+
+  let i = 0;
+  while (i < history.length) {
+    const msg = history[i];
+    if (msg.role === 'user') {
+      addUserBubble(msg.content, false);
+    } else if (msg.role === 'assistant') {
+      const meta = msg.metadata || {};
+      addAgentBubble({
+        final_answer:     msg.content,
+        score:            meta.score || 0,
+        grade:            meta.grade || 'unknown',
+        passed:           meta.passed || false,
+        retry_count:      meta.retry_count || 0,
+        from_cache:       meta.from_cache || false,
+        steps:            [],
+        total_duration_s: 0,
+      }, false);
+    }
+    i++;
+  }
+  msgEl.scrollTop = msgEl.scrollHeight;
+}
+
+// ── Stats ─────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const [sr, cr] = await Promise.all([
+      fetch(`${BASE}/stats`),
+      fetch(`${BASE}/memory/cache/stats`),
+    ]);
+    const stats = await sr.json();
+    const cache = await cr.json();
+    document.getElementById('statSessions').textContent = stats.total_sessions ?? '—';
+    document.getElementById('statMessages').textContent = stats.total_messages ?? '—';
+    document.getElementById('statCache').textContent    = cache.cache?.active_entries ?? '—';
+    document.getElementById('statHits').textContent     = cache.cache?.total_cache_hits ?? '—';
+  } catch {}
+}
+
+async function clearCache() {
+  try {
+    const r = await fetch(`${BASE}/memory/cache/clear`, { method: 'DELETE' });
+    const d = await r.json();
+    showToast(`✅ Cleared ${d.deleted} expired entries`, 'success');
+    await loadStats();
+  } catch { showToast('Failed to clear cache'); }
+}
+
+// ─────────────────────────────────────────────────────────────
+// ⚡ STREAMING SEND — The Main New Feature
+// ─────────────────────────────────────────────────────────────
+
+async function sendQuery() {
+  const input = document.getElementById('queryInput');
+  const query = input.value.trim();
+  if (!query || isLoading) return;
+
+  // Cancel any existing stream
+  if (currentStream) {
+    currentStream.abort();
+    currentStream = null;
+  }
+
+  setLoading(true);
+  input.value = '';
+  autoResize(input);
+
+  // Show messages pane
+  document.getElementById('emptyState').style.display = 'none';
+  const msgEl = document.getElementById('messages');
+  msgEl.style.display = 'flex';
+
+  // Add user bubble
+  addUserBubble(query);
+
+  // Create the agent message container (steps + streaming answer)
+  const msgId = 'msg-' + Date.now();
+  addStreamingMessage(msgId);
+
+  // Create AbortController so we can cancel the stream
+  currentStream = new AbortController();
+
+  try {
+    // ── POST to /stream endpoint ──────────────────────
+    const response = await fetch(`${BASE}/stream`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        query:       query,
+        session_id:  currentSession,
+        use_cache:   true,
+        max_retries: 2,
+      }),
+      signal: currentStream.signal,
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.detail || err.message || 'Stream failed');
+    }
+
+    // ── Read the SSE stream ───────────────────────────
+    // fetch() gives us a ReadableStream — we read it chunk by chunk
+    const reader  = response.body.getReader();
+    const decoder = new TextDecoder();
+    let   buffer  = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      // Decode the bytes to string and add to buffer
+      buffer += decoder.decode(value, { stream: true });
+
+      // SSE events are separated by \n\n
+      // Process all complete events in the buffer
+      const parts = buffer.split('\n\n');
+
+      // The last part may be incomplete — keep it in buffer
+      buffer = parts.pop() || '';
+
+      for (const part of parts) {
+        // Each part is "data: {json}"
+        const line = part.trim();
+        if (!line.startsWith('data: ')) continue;
+
+        try {
+          const event = JSON.parse(line.slice(6));  // Remove "data: "
+          handleStreamEvent(event, msgId);
+        } catch (e) {
+          console.warn('Failed to parse SSE event:', line);
+        }
+      }
+
+      // Scroll to bottom as content arrives
+      msgEl.scrollTop = msgEl.scrollHeight;
+    }
+
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      // User cancelled — clean up gracefully
+      updateStreamingMessage(msgId, 'Stream cancelled.', {});
+    } else {
+      console.error('Stream error:', err);
+      showToast(`Error: ${err.message}`);
+      updateStreamingMessage(msgId, `Error: ${err.message}`, {});
+    }
+  } finally {
+    currentStream = null;
+    setLoading(false);
+    await loadSessions();
+    await loadStats();
+    msgEl.scrollTop = msgEl.scrollHeight;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Handle each SSE event type
+// ─────────────────────────────────────────────────────────────
+
+// Tracks state for the current streaming message
+let _streamState = {
+  steps:       {},     // step name → step data
+  answerText:  '',     // accumulated answer text
+  score:       0,
+  grade:       'unknown',
+  sessionId:   null,
+  fromCache:   false,
+  tokenCount:  0,
+};
+
+function handleStreamEvent(event, msgId) {
+  switch (event.type) {
+
+    case 'pipeline_start':
+      // Reset stream state for new message
+      _streamState = {
+        steps: {}, answerText: '',
+        score: 0, grade: 'unknown',
+        sessionId: event.session_id,
+        fromCache: false, tokenCount: 0,
+      };
+      currentSession = event.session_id;
+      document.getElementById('sessionInfo').textContent =
+        `Session: ${event.session_id.slice(0,8)}...`;
+      break;
+
+    case 'step':
+      updateStep(msgId, event);
+      break;
+
+    case 'answer_start':
+      // Pipeline done — now streaming the answer
+      _streamState.score = event.score || 0;
+      _streamState.grade = event.grade || 'unknown';
+      showAnswerContainer(msgId, event);
+      break;
+
+    case 'token':
+      // Append token to the streaming answer
+      _streamState.answerText += event.content;
+      _streamState.tokenCount++;
+      appendToken(msgId, event.content);
+      break;
+
+    case 'done':
+      // All done — update metadata
+      _streamState.fromCache = event.from_cache || false;
+      finalizeDone(msgId, event);
+      break;
+
+    case 'error':
+      showStreamError(msgId, event.message);
+      break;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// DOM: Build and update the streaming message
+// ─────────────────────────────────────────────────────────────
+
+function addStreamingMessage(msgId) {
+  const msgEl = document.getElementById('messages');
+  const div   = document.createElement('div');
+  div.className = 'msg-agent';
+  div.id        = msgId;
+  div.innerHTML = `
+    <div class="msg-agent-header">
+      <div class="agent-avatar">🤖</div>
+      <div class="agent-name" id="${msgId}-agentname">AgentOS</div>
+    </div>
+
+    <!-- Pipeline steps (shown as they happen) -->
+    <div class="pipeline-steps" id="${msgId}-pipeline">
+      <div class="pipeline-header">
+        <div class="pipeline-title">⚡ Pipeline</div>
+        <div class="pipeline-meta" id="${msgId}-score-badge"></div>
+      </div>
+      <div id="${msgId}-steps"></div>
+    </div>
+
+    <!-- Streaming answer (shown after steps complete) -->
+    <div class="answer-bubble" id="${msgId}-answer" style="display:none;"></div>
+
+    <!-- Metadata chips -->
+    <div class="answer-meta" id="${msgId}-meta" style="display:none;"></div>
+  `;
+  msgEl.appendChild(div);
+  msgEl.scrollTop = msgEl.scrollHeight;
+}
+
+function updateStep(msgId, event) {
+  const stepsEl = document.getElementById(`${msgId}-steps`);
+  if (!stepsEl) return;
+
+  const stepId = `${msgId}-step-${event.step}`;
+  const icons  = { planner: '📋', researcher: '🔍', critic: '🧐' };
+  const icon   = icons[event.step] || '⚙️';
+
+  if (event.status === 'running') {
+    // Add a new "running" step row
+    const row = document.createElement('div');
+    row.className = 'pipeline-step';
+    row.id        = stepId;
+    row.innerHTML = `
+      <div class="step-icon running"><div class="spinner"></div></div>
+      <div class="step-info">
+        <div class="step-name">${event.step}</div>
+        <div class="step-detail" id="${stepId}-detail">${event.message || ''}</div>
+        <div class="step-bar"><div class="step-bar-fill" style="width:0%" id="${stepId}-bar"></div></div>
+      </div>
+      <div class="step-time" id="${stepId}-time">...</div>
+    `;
+    stepsEl.appendChild(row);
+
+    // Animate bar growing (simulated progress)
+    let w = 0;
+    const bar = document.getElementById(`${stepId}-bar`);
+    const grow = setInterval(() => {
+      if (!bar || w >= 85) { clearInterval(grow); return; }
+      w += 2;
+      bar.style.width = w + '%';
+    }, 200);
+    row._growInterval = grow;
+
+  } else if (event.status === 'done') {
+    // Update existing row to "done"
+    const row    = document.getElementById(stepId);
+    if (!row) return;
+
+    // Stop the progress animation
+    clearInterval(row._growInterval);
+
+    const meta   = event.metadata || {};
+    const dur    = (event.duration_s || 0).toFixed(1);
+    const maxDur = 15;
+    const barW   = Math.min(100, Math.round(((event.duration_s||0)/maxDur)*100));
+
+    // Build detail string
+    let detail = '';
+    if (event.step === 'planner') {
+      detail = `${meta.sub_task_count||0} tasks · ${meta.complexity||'?'}`;
+    } else if (event.step === 'researcher') {
+      const cacheStr = meta.cache_hit ? '⚡ cache' : '🌐 web';
+      const tools    = (meta.tools_used||[]).join(', ') || '?';
+      detail = `${meta.finding_count||0} findings · ${cacheStr} · ${tools}`;
+    } else if (event.step === 'critic') {
+      detail = `score ${(meta.score||0).toFixed(1)}/10 · ${meta.was_improved ? 'improved ✍️' : 'no change'}`;
+    }
+
+    row.innerHTML = `
+      <div class="step-icon success">${icon}</div>
+      <div class="step-info">
+        <div class="step-name">${event.step}</div>
+        <div class="step-detail">${detail}</div>
+        <div class="step-bar">
+          <div class="step-bar-fill" style="width:${barW}%"></div>
+        </div>
+      </div>
+      <div class="step-time">${dur}s</div>
+    `;
+  }
+}
+
+function showAnswerContainer(msgId, event) {
+  const score      = event.score || 0;
+  const badgeClass = score >= 6 ? 'pass' : score >= 4 ? 'mid' : 'fail';
+  const badgeText  = `${score >= 6 ? '✓' : '✗'} ${score.toFixed(1)}/10`;
+
+  // Show score badge in pipeline header
+  const badgeEl = document.getElementById(`${msgId}-score-badge`);
+  if (badgeEl) {
+    badgeEl.innerHTML = `<span class="score-badge ${badgeClass}">${badgeText}</span>`;
+  }
+
+  // Add score bar to pipeline
+  const pipelineEl = document.getElementById(`${msgId}-pipeline`);
+  if (pipelineEl) {
+    const scoreClass = score >= 7 ? 'high' : score >= 5 ? 'medium' : 'low';
+    const scorePct   = Math.round((score / 10) * 100);
+    const scoreRow   = document.createElement('div');
+    scoreRow.className = 'score-row';
+    scoreRow.innerHTML = `
+      <span class="score-label">Quality</span>
+      <div class="score-track">
+        <div class="score-fill ${scoreClass}" style="width:${scorePct}%"></div>
+      </div>
+      <span class="score-num ${scoreClass}">${score.toFixed(1)}/10</span>
+    `;
+    pipelineEl.appendChild(scoreRow);
+  }
+
+  // Show the answer container with a cursor
+  const answerEl = document.getElementById(`${msgId}-answer`);
+  if (answerEl) {
+    answerEl.style.display = 'block';
+    answerEl.innerHTML     = '<span class="stream-cursor">▋</span>';
+  }
+}
+
+function appendToken(msgId, token) {
+  const answerEl = document.getElementById(`${msgId}-answer`);
+  if (!answerEl) return;
+
+  // Remove cursor, add token, re-add cursor
+  const cursor = answerEl.querySelector('.stream-cursor');
+  if (cursor) cursor.remove();
+
+  // We build HTML incrementally from accumulated text
+  // Re-render from full text every 10 tokens for consistency
+  if (_streamState.tokenCount % 10 === 0) {
+    answerEl.innerHTML = formatAnswer(_streamState.answerText);
+  } else {
+    // Fast path: just append a text node for this token
+    answerEl.appendChild(document.createTextNode(token));
+  }
+
+  // Add cursor at end
+  const cur = document.createElement('span');
+  cur.className   = 'stream-cursor';
+  cur.textContent = '▋';
+  answerEl.appendChild(cur);
+}
+
+function finalizeDone(msgId, event) {
+  // Remove blinking cursor
+  const answerEl = document.getElementById(`${msgId}-answer`);
+  if (answerEl) {
+    const cursor = answerEl.querySelector('.stream-cursor');
+    if (cursor) cursor.remove();
+    // Final render of full answer
+    answerEl.innerHTML = formatAnswer(_streamState.answerText);
+  }
+
+  // Update agent name with grade
+  const nameEl = document.getElementById(`${msgId}-agentname`);
+  if (nameEl) nameEl.textContent = `AgentOS · ${event.grade || ''}`;
+
+  // Show metadata chips
+  const metaEl = document.getElementById(`${msgId}-meta`);
+  if (metaEl) {
+    const chips = [];
+    if (event.from_cache)     chips.push(`<span class="cache-badge">⚡ cached</span>`);
+    if (event.total_duration_s) chips.push(`<span class="meta-chip">⏱ ${event.total_duration_s.toFixed(1)}s</span>`);
+    if (event.token_count)    chips.push(`<span class="meta-chip">✦ ${event.token_count} tokens</span>`);
+    if (event.run_id)         chips.push(`<span class="meta-chip">🆔 ${event.run_id}</span>`);
+    metaEl.innerHTML     = chips.join('');
+    metaEl.style.display = chips.length ? 'flex' : 'none';
+  }
+}
+
+function updateStreamingMessage(msgId, errorText, meta) {
+  const answerEl = document.getElementById(`${msgId}-answer`);
+  if (answerEl) {
+    answerEl.style.display = 'block';
+    answerEl.innerHTML = `<span style="color:var(--muted)">${escHtml(errorText)}</span>`;
+  }
+}
+
+function showStreamError(msgId, message) {
+  const answerEl = document.getElementById(`${msgId}-answer`);
+  if (answerEl) {
+    answerEl.style.display = 'block';
+    answerEl.innerHTML = `
+      <span style="color:var(--red)">
+        ⚠️ Error: ${escHtml(message)}
+      </span>`;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// History (non-streaming messages from session load)
+// ─────────────────────────────────────────────────────────────
+
+function addUserBubble(text, scroll = true) {
+  const msgEl = document.getElementById('messages');
+  const div   = document.createElement('div');
+  div.className = 'msg-user';
+  div.innerHTML = `<div class="msg-user-bubble">${escHtml(text)}</div>`;
+  msgEl.appendChild(div);
+  if (scroll) msgEl.scrollTop = msgEl.scrollHeight;
+}
+
+function addAgentBubble(d, scroll = true) {
+  const msgEl  = document.getElementById('messages');
+  const div    = document.createElement('div');
+  div.className = 'msg-agent';
+
+  const score      = d.score || 0;
+  const scoreClass = score >= 7 ? 'high' : score >= 5 ? 'medium' : 'low';
+  const scorePct   = Math.round((score / 10) * 100);
+  const badgeClass = score >= 6 ? 'pass' : score >= 4 ? 'mid' : 'fail';
+  const badgeText  = `${score >= 6 ? '✓' : '✗'} ${score.toFixed(1)}/10`;
+
+  const hasSteps = (d.steps || []).length > 0;
+  const stepsHtml = (d.steps || []).map(s => {
+    const icons = { planner:'📋', researcher:'🔍', critic:'🧐' };
+    const icon  = icons[s.step] || '⚙️';
+    const meta  = s.metadata || {};
+    let detail  = '';
+    if (s.step === 'planner')    detail = `${meta.sub_task_count||0} tasks · ${meta.complexity||'?'}`;
+    if (s.step === 'researcher') detail = `${meta.finding_count||0} findings`;
+    if (s.step === 'critic')     detail = `score ${meta.score||0}/10`;
+    const dur  = (s.duration_s||0).toFixed(1);
+    const barW = Math.min(100, Math.round(((s.duration_s||0)/15)*100));
+    return `
+      <div class="pipeline-step">
+        <div class="step-icon ${s.success?'success':'fail'}">${s.success?icon:'✗'}</div>
+        <div class="step-info">
+          <div class="step-name">${s.step}</div>
+          <div class="step-detail">${detail}</div>
+          <div class="step-bar"><div class="step-bar-fill" style="width:${barW}%"></div></div>
+        </div>
+        <div class="step-time">${dur}s</div>
+      </div>`;
+  }).join('');
+
+  const badges = [];
+  if (d.from_cache)      badges.push(`<span class="cache-badge">⚡ cached</span>`);
+  if (d.retry_count > 0) badges.push(`<span class="retry-badge">↺ ${d.retry_count} retr${d.retry_count>1?'ies':'y'}</span>`);
+  if (d.total_duration_s) badges.push(`<span class="meta-chip">⏱ ${d.total_duration_s.toFixed(1)}s</span>`);
+
+  div.innerHTML = `
+    <div class="msg-agent-header">
+      <div class="agent-avatar">🤖</div>
+      <div class="agent-name">AgentOS · ${d.grade||''}</div>
+    </div>
+    ${hasSteps ? `
+    <div class="pipeline-steps">
+      <div class="pipeline-header">
+        <div class="pipeline-title">⚡ Pipeline Trace</div>
+        <div class="pipeline-meta"><span class="score-badge ${badgeClass}">${badgeText}</span></div>
+      </div>
+      <div>${stepsHtml}</div>
+      <div class="score-row">
+        <span class="score-label">Quality</span>
+        <div class="score-track"><div class="score-fill ${scoreClass}" style="width:${scorePct}%"></div></div>
+        <span class="score-num ${scoreClass}">${score.toFixed(1)}/10</span>
+      </div>
+    </div>` : ''}
+    <div class="answer-bubble">${formatAnswer(d.final_answer||'')}</div>
+    ${badges.length ? `<div class="answer-meta">${badges.join('')}</div>` : ''}
+  `;
+
+  msgEl.appendChild(div);
+  if (scroll) msgEl.scrollTop = msgEl.scrollHeight;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Utilities
+// ─────────────────────────────────────────────────────────────
+
+function formatAnswer(text) {
+  if (!text) return '<em style="color:var(--muted)">No response</em>';
+  let html = escHtml(text);
+  html = html.replace(/```(\w+)?\n?([\s\S]*?)```/g, (_,l,c) => `<pre><code>${c.trim()}</code></pre>`);
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/^### (.+)$/gm, '<strong style="font-size:15px;display:block;margin:10px 0 4px">$1</strong>');
+  html = html.replace(/^## (.+)$/gm,  '<strong style="font-size:16px;display:block;margin:12px 0 4px">$1</strong>');
+  html = html.replace(/^# (.+)$/gm,   '<strong style="font-size:17px;display:block;margin:12px 0 4px">$1</strong>');
+  html = html.replace(/^[•\-\*] (.+)$/gm, '<div style="padding:2px 0 2px 16px;position:relative"><span style="position:absolute;left:4px;color:var(--accent)">›</span>$1</div>');
+  html = html.replace(/\n\n/g, '<br><br>');
+  html = html.replace(/\n/g,   '<br>');
+  return html;
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatTime(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso), now = new Date();
+    const diff = now - d;
+    if (diff < 60000)    return 'just now';
+    if (diff < 3600000)  return `${Math.floor(diff/60000)}m ago`;
+    if (diff < 86400000) return `${Math.floor(diff/3600000)}h ago`;
+    return d.toLocaleDateString();
+  } catch { return ''; }
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendQuery();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function setLoading(v) {
+  isLoading = v;
+  const btn = document.getElementById('sendBtn');
+  const inp = document.getElementById('queryInput');
+  btn.disabled = v;
+  inp.disabled = v;
+  btn.textContent = v ? '◼' : '➤';
+  btn.title = v ? 'Click to stop' : 'Send (Enter)';
+  if (v) btn.onclick = () => { if (currentStream) currentStream.abort(); };
+  else   btn.onclick = sendQuery;
+}
+
+function useExample(el) {
+  const input = document.getElementById('queryInput');
+  input.value = el.textContent;
+  autoResize(input);
+  input.focus();
+}
+
+let toastTimer;
+function showToast(msg, type = 'error') {
+  clearTimeout(toastTimer);
+  const ex = document.querySelector('.toast');
+  if (ex) ex.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.style.borderColor = type==='success' ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)';
+  el.style.color       = type==='success' ? 'var(--green)' : 'var(--red)';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  toastTimer = setTimeout(() => el.remove(), 4000);
+}
+
+// ── Boot ──────────────────────────────────────────────────────
+init();
+setInterval(checkHealth, 30000);
+setInterval(loadStats, 60000);
+</script>
+
+<!-- Add this CSS for the streaming cursor (add inside <style>) -->
+<style>
+.stream-cursor {
+  display: inline-block;
+  color: var(--accent);
+  animation: cursor-blink 0.8s step-end infinite;
+  margin-left: 1px;
+  font-weight: bold;
+}
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+</style>
+</body>
+</html>
